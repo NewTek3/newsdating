@@ -32,6 +32,13 @@ body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:linear-g
 .lang button.on{background:#e91e63}
 h1{font-size:22px;line-height:1.35;margin:10px 0}
 img.poster,video{width:100%;border-radius:16px;background:#000;display:block}
+iframe.embed{width:100%;border:0;border-radius:16px;background:#000;display:block}
+iframe.ratio{aspect-ratio:16/9}
+iframe.reel{aspect-ratio:9/16;max-height:640px}
+iframe.post{height:680px;background:#fff}
+.playwrap{position:relative;display:block}
+.playwrap .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.playwrap .play span{background:rgba(24,119,242,.9);color:#fff;font-size:44px;width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding-left:8px}
 p.desc{line-height:1.55;white-space:pre-wrap;font-size:16px}
 a.btn{display:block;text-align:center;background:linear-gradient(90deg,#7c3aed,#e91e63);color:#fff;padding:16px;border-radius:14px;text-decoration:none;font-weight:800;font-size:18px;margin-top:18px}
 a.orig{display:block;text-align:center;color:#ffd166;font-weight:700;margin-top:14px}
@@ -53,7 +60,7 @@ a.orig{display:block;text-align:center;color:#ffd166;font-weight:700;margin-top:
   <div id="media"></div>
   <p class="desc" id="desc"></p>
   <a class="orig" id="orig" style="display:none" target="_blank" rel="noopener"></a>
-  <a class="btn" id="dl" href="https://dirjolnzbvbnhqnchdxs.supabase.co/storage/v1/object/public/downloads/NewsDating-v29.apk"></a>
+  <a class="btn" id="dl" href="https://dirjolnzbvbnhqnchdxs.supabase.co/storage/v1/object/public/downloads/NewsDating-v30.apk"></a>
   <div class="hint" id="hint"></div>
   <div class="foot">💖 NewsDating • newtek3.github.io/newsdating</div>
 </div>
@@ -65,11 +72,46 @@ var desc = q.get('d') || '';
 var img = q.get('img') || '';
 var vid = q.get('v') || '';
 var orig = q.get('u') || '';
+var fb = q.get('fb') || '';
+var fbv = q.get('fbv') === '1';
+
+function isFb(u){ return /^https:\/\/([a-z0-9-]+\.)?(facebook\.com|fb\.watch|fb\.com)\//i.test(u||''); }
+function fbShort(u){ return /fb\.watch\/|fb\.com\/|facebook\.com\/share\//i.test(u||''); }
+function fbVideoUrl(u){ return /fb\.watch\/|\/watch|\/videos\/|\/reel\/|\/reels\/|\/share\/v\/|\/share\/r\/|video\.php|\/live\//i.test(u||''); }
+function embedFor(){
+  var link = okUrl(fb) ? fb : (isFb(orig) && !fbShort(orig) ? orig : '');
+  if (link) {
+    var video = fbv || fbVideoUrl(link);
+    var reel = /\/reels?\//i.test(link);
+    return {fb:true, cls: reel ? 'reel' : (video ? 'ratio' : 'post'),
+      src:'https://www.facebook.com/plugins/' + (video ? 'video.php' : 'post.php')
+        + '?href=' + encodeURIComponent(link)
+        + (video ? '&show_text=false&autoplay=true&allowfullscreen=true' : '&show_text=true')
+        + '&width=500'};
+  }
+  var yt = (orig||'').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  if (yt) return {cls:'ratio', src:'https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&mute=1&playsinline=1'};
+  var tt = (orig||'').match(/tiktok\.com\/(?:@[^/]+\/video|embed\/v2|player\/v1|v)\/(\d+)/);
+  if (tt) return {cls:'reel', src:'https://www.tiktok.com/player/v1/' + tt[1] + '?autoplay=1&muted=0&controls=1&description=1'};
+  return null;
+}
 function render(){
   if (title) { document.getElementById('title').textContent = title; document.title = title; }
   var media = document.getElementById('media');
   media.innerHTML = '';
-  if (okUrl(vid)) {
+  var emb = embedFor();
+  if (emb) {
+    // v30: postare cu link Facebook/TikTok/YouTube — playerul oficial
+    // se redă ÎN pagina de share, nu mai arătăm doar poza.
+    var f = document.createElement('iframe');
+    f.className = 'embed ' + emb.cls;
+    f.src = emb.src;
+    f.setAttribute('allow','autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen');
+    f.setAttribute('allowfullscreen','');
+    f.setAttribute('scrolling','no');
+    if (emb.fb) f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');
+    media.appendChild(f);
+  } else if (okUrl(vid)) {
     var v = document.createElement('video');
     v.controls = true; v.autoplay = true; v.muted = true; v.loop = true;
     v.setAttribute('playsinline',''); v.preload = 'auto';
@@ -80,7 +122,15 @@ function render(){
   } else if (okUrl(img)) {
     var im = document.createElement('img');
     im.className = 'poster'; im.src = img; im.alt = 'NewsDating';
-    media.appendChild(im);
+    if (okUrl(orig)) {
+      // link vechi (scurt, nerezolvat): poza cu ▶ mare deschide originalul
+      var a = document.createElement('a');
+      a.className = 'playwrap'; a.href = orig; a.target = '_blank'; a.rel = 'noopener';
+      a.appendChild(im);
+      var pl = document.createElement('div'); pl.className = 'play';
+      pl.innerHTML = '<span>\u25B6</span>'; a.appendChild(pl);
+      media.appendChild(a);
+    } else media.appendChild(im);
   }
   document.getElementById('desc').textContent = desc;
   if (typeof T !== 'undefined') setLang(saved === 'en' ? 'en' : 'ro');
@@ -100,6 +150,7 @@ if (mCode) {
       if (!p) return;
       title = p.t || title; desc = p.d || desc;
       img = p.img || ''; vid = p.v || ''; orig = p.u || '';
+      fb = p.fb || ''; fbv = !!p.fbv;
       render();
     }).catch(function(){});
 }
@@ -115,7 +166,7 @@ function setLang(l){
   document.getElementById('bro').className = l==='ro' ? 'on' : '';
   document.getElementById('ben').className = l==='en' ? 'on' : '';
   document.getElementById('dl').textContent = T[l].dl;
-  document.getElementById('hint').textContent = okUrl(vid) ? T[l].hint : '';
+  document.getElementById('hint').textContent = (okUrl(vid) || embedFor()) ? T[l].hint : '';
   if (!desc) document.getElementById('desc').textContent = T[l].defDesc;
   var o = document.getElementById('orig');
   if (okUrl(orig) && orig !== vid && orig !== img) {
