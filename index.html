@@ -293,6 +293,35 @@
 
 </main>
 
+<!-- INFO24-STATS-START -->
+<section id="info24-stats" aria-label="Statistici" style="max-width:980px;margin:34px auto 10px;padding:22px 16px;text-align:center;font-family:inherit">
+ <h2 data-ro="📊 Statistici" data-en="📊 Statistics" style="margin:0 0 16px;font-size:26px">📊 Statistici</h2>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px">
+  <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px 8px"><div id="st-visits" style="font-size:30px;font-weight:900">…</div><div data-ro="👁 Vizite pe pagină" data-en="👁 Page visits">👁 Vizite pe pagină</div></div>
+  <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px 8px"><div id="st-downloads" style="font-size:30px;font-weight:900">…</div><div data-ro="⬇ Descărcări apăsate" data-en="⬇ Download clicks">⬇ Descărcări apăsate</div></div>
+  <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px 8px"><div style="font-size:30px;font-weight:900">6+</div><div data-ro="📱 Aplicații" data-en="📱 Apps">📱 Aplicații</div></div>
+  <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px 8px"><div style="font-size:30px;font-weight:900">3</div><div data-ro="🗺 Județe: Teleorman, Olt, Giurgiu" data-en="🗺 Counties: Teleorman, Olt, Giurgiu">🗺 Județe: Teleorman, Olt, Giurgiu</div></div>
+  <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px 8px"><div style="font-size:30px;font-weight:900">RO/EN</div><div data-ro="🌐 Română / Engleză" data-en="🌐 Romanian / English">🌐 Română / Engleză</div></div>
+ </div>
+ <p data-ro="Contoarele pornesc de la zero și cresc real, la fiecare vizită și apăsare pe descărcare." data-en="Counters start from zero and grow for real, with every visit and download click." style="opacity:.75;font-size:13px;margin:12px 0 0">Contoarele pornesc de la zero și cresc real, la fiecare vizită și apăsare pe descărcare.</p>
+</section>
+<script>(function(){var slug="newsdating",ns="info24news-dragos-pages";
+function labels(){var l=(document.documentElement.lang||"ro").slice(0,2)==="en"?"en":"ro";document.querySelectorAll("#info24-stats [data-ro]").forEach(function(e){e.innerHTML=e.dataset[l]})}
+labels();new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});setInterval(labels,1500);
+function local(k,inc){try{var v=parseInt(localStorage.getItem("st-"+slug+"-"+k)||"0",10)||0;if(inc){v++;localStorage.setItem("st-"+slug+"-"+k,v)}return v}catch(e){return 0}}
+function show(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v<0?0:v).toLocaleString("ro-RO")}
+function api(action,key){return fetch("https://abacus.jasoncameron.dev/"+action+"/"+ns+"/"+slug+"-"+key).then(function(r){return r.json()}).then(function(j){return typeof j.value==="number"?j.value:null})}
+var counted=false;try{counted=sessionStorage.getItem("st-visit-"+slug)==="1";if(!counted)sessionStorage.setItem("st-visit-"+slug,"1")}catch(e){}
+var lv=local("visits",!counted);
+api(counted?"info":"hit","visits").then(function(v){show("st-visits",v==null?lv:Math.max(v,0))}).catch(function(){show("st-visits",lv)});
+var ld=local("downloads",false);
+api("info","downloads").then(function(v){show("st-downloads",v==null?ld:Math.max(v,0))}).catch(function(){show("st-downloads",ld)});
+document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest("a");if(!a)return;var h=(a.href||"").toLowerCase(),t=(a.textContent||"").toLowerCase();
+if(h.indexOf(".apk")>-1||h.indexOf("/player")>-1||h.indexOf("verificator")>-1||h.indexOf("info24news-gps")>-1||t.indexOf("descarc")>-1||t.indexOf("download")>-1){
+var n=local("downloads",true);show("st-downloads",n);
+api("hit","downloads").then(function(v){if(v!=null)show("st-downloads",v)}).catch(function(){});}},true);
+})();</script>
+<!-- INFO24-STATS-END -->
 <footer>
   <div class="wrap">
     <span data-i18n="foot1"><b>NewsDating</b> 💖 — o aplicație <b>Info24News</b></span><br>
