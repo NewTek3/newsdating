@@ -53,7 +53,7 @@ a.orig{display:block;text-align:center;color:#ffd166;font-weight:700;margin-top:
   <div id="media"></div>
   <p class="desc" id="desc"></p>
   <a class="orig" id="orig" style="display:none" target="_blank" rel="noopener"></a>
-  <a class="btn" id="dl" href="https://dirjolnzbvbnhqnchdxs.supabase.co/storage/v1/object/public/downloads/NewsDating-v25.apk"></a>
+  <a class="btn" id="dl" href="https://dirjolnzbvbnhqnchdxs.supabase.co/storage/v1/object/public/downloads/NewsDating-v29.apk"></a>
   <div class="hint" id="hint"></div>
   <div class="foot">💖 NewsDating • newtek3.github.io/newsdating</div>
 </div>
@@ -65,22 +65,44 @@ var desc = q.get('d') || '';
 var img = q.get('img') || '';
 var vid = q.get('v') || '';
 var orig = q.get('u') || '';
-if (title) { document.getElementById('title').textContent = title; document.title = title; }
-var media = document.getElementById('media');
-if (okUrl(vid)) {
-  var v = document.createElement('video');
-  v.controls = true; v.autoplay = true; v.muted = true; v.loop = true;
-  v.setAttribute('playsinline',''); v.preload = 'auto';
-  if (okUrl(img)) v.poster = img;
-  v.src = vid;
-  v.addEventListener('click', function(){ if (v.muted) { v.muted = false; } });
-  media.appendChild(v);
-} else if (okUrl(img)) {
-  var im = document.createElement('img');
-  im.className = 'poster'; im.src = img; im.alt = 'NewsDating';
-  media.appendChild(im);
+function render(){
+  if (title) { document.getElementById('title').textContent = title; document.title = title; }
+  var media = document.getElementById('media');
+  media.innerHTML = '';
+  if (okUrl(vid)) {
+    var v = document.createElement('video');
+    v.controls = true; v.autoplay = true; v.muted = true; v.loop = true;
+    v.setAttribute('playsinline',''); v.preload = 'auto';
+    if (okUrl(img)) v.poster = img;
+    v.src = vid;
+    v.addEventListener('click', function(){ if (v.muted) { v.muted = false; } });
+    media.appendChild(v);
+  } else if (okUrl(img)) {
+    var im = document.createElement('img');
+    im.className = 'poster'; im.src = img; im.alt = 'NewsDating';
+    media.appendChild(im);
+  }
+  document.getElementById('desc').textContent = desc;
+  if (typeof T !== 'undefined') setLang(saved === 'en' ? 'en' : 'ro');
 }
-document.getElementById('desc').textContent = desc;
+render();
+// v29: link scurt ?s=<cod>/<tip>-<id> — datele vin dintr-un JSON mic
+// din Supabase Storage (public, CORS deschis), nu din link.
+var sCode = q.get('s') || '';
+var mCode = sCode.match(/^([0-9a-f]{32})\/([a-z]+-[A-Za-z0-9-]+)$/i);
+if (mCode) {
+  var uid = mCode[1].toLowerCase();
+  uid = uid.slice(0,8)+'-'+uid.slice(8,12)+'-'+uid.slice(12,16)+'-'+uid.slice(16,20)+'-'+uid.slice(20);
+  fetch('https://dirjolnzbvbnhqnchdxs.supabase.co/storage/v1/object/public/photos/'
+        + uid + '/share-' + mCode[2] + '.json')
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(p){
+      if (!p) return;
+      title = p.t || title; desc = p.d || desc;
+      img = p.img || ''; vid = p.v || ''; orig = p.u || '';
+      render();
+    }).catch(function(){});
+}
 var T = {
   ro: {dl:'⬇️ Descarcă NewsDating gratuit (18+)', orig:'Deschide conținutul original',
        hint:'Atinge video-ul pentru sunet. Aplicația e gratuită, fără reclame obligatorii.',
