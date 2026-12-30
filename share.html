@@ -22,7 +22,7 @@
 <meta name="twitter:description" id="tw-desc" content="Vezi pe NewsDating — perete, povești, grupuri, filme, muzică, LIVE și chat. Gratuit pe Android, 18+.">
 <meta name="twitter:image" id="tw-img" content="https://newtek3.github.io/newsdating/newsdating-og.jpg">
 <script>
-// v46: miniatura preluată din video/poză (parametrul img=, pus de
+// v47: miniatura preluată din video/poză (parametrul img=, pus de
 // aplicație la distribuirile de vizitator) intră în etichetele OG
 // ÎNAINTE de randare. Pentru linkul scurt ?s=… miniatura vine din
 // JSON și e aplicată mai jos, la încărcare. Notă cinstită: roboții
@@ -86,7 +86,7 @@ a.orig{display:block;text-align:center;color:#ffd166;font-weight:700;margin-top:
   <div id="media"></div>
   <p class="desc" id="desc"></p>
   <a class="orig" id="orig" style="display:none" target="_blank" rel="noopener"></a>
-  <a class="btn" id="dl" href="https://dirjolnzbvbnhqnchdxs.supabase.co/storage/v1/object/public/downloads/NewsDating-v46.apk"></a>
+  <a class="btn" id="dl" href="https://dirjolnzbvbnhqnchdxs.supabase.co/storage/v1/object/public/downloads/NewsDating-v47.apk"></a>
   <div class="hint" id="hint"></div>
   <div class="foot">💖 NewsDating • newtek3.github.io/newsdating</div>
 </div>
@@ -124,7 +124,7 @@ function embedFor(){
 function setMeta(){
   function set(id,v){var e=document.getElementById(id); if(e&&v)e.setAttribute('content',v);}
   if (okUrl(img)) {
-    // v46: og:image = miniatura din video/poză, nu afișul general
+    // v47: og:image = miniatura din video/poză, nu afișul general
     set('og-img',img); set('og-img-s',img); set('tw-img',img);
     var w=document.getElementById('og-img-w'),h=document.getElementById('og-img-h');
     if(w)w.remove(); if(h)h.remove();
