@@ -32,12 +32,17 @@
 (function(){
   try{
     var q=new URLSearchParams(location.search);
-    var img=q.get('img')||'', t=q.get('t')||'', d=q.get('d')||'';
+    var img=q.get('img')||'', t=q.get('t')||'', d=q.get('d')||'', v=q.get('v')||'';
     function set(id,v){var e=document.getElementById(id); if(e&&v)e.setAttribute('content',v);}
     if(/^https:\/\//i.test(img)){
       set('og-img',img); set('og-img-s',img); set('tw-img',img);
       var w=document.getElementById('og-img-w'),h=document.getElementById('og-img-h');
       if(w)w.remove(); if(h)h.remove();
+    }
+    if(/^https:\/\//i.test(v)){
+      var mv=document.createElement('meta'); mv.setAttribute('property','og:video'); mv.setAttribute('content',v); document.head.appendChild(mv);
+      var mvs=document.createElement('meta'); mvs.setAttribute('property','og:video:secure_url'); mvs.setAttribute('content',v); document.head.appendChild(mvs);
+      var mvt=document.createElement('meta'); mvt.setAttribute('property','og:video:type'); mvt.setAttribute('content','video/mp4'); document.head.appendChild(mvt);
     }
     if(t){set('og-title',t); set('tw-title',t); document.title=t;}
     if(d){set('og-desc',d); set('tw-desc',d); set('m-desc',d);}
@@ -86,7 +91,7 @@ a.orig{display:block;text-align:center;color:#ffd166;font-weight:700;margin-top:
   <div id="media"></div>
   <p class="desc" id="desc"></p>
   <a class="orig" id="orig" style="display:none" target="_blank" rel="noopener"></a>
-  <a class="btn" id="dl" href="https://dirjolnzbvbnhqnchdxs.supabase.co/storage/v1/object/public/downloads/NewsDating-v60.apk"></a>
+  <a class="btn" id="dl" href="https://dirjolnzbvbnhqnchdxs.supabase.co/storage/v1/object/public/downloads/NewsDating-v61.apk"></a>
   <div class="hint" id="hint"></div>
   <div class="foot">💖 NewsDating • newtek3.github.io/newsdating</div>
 </div>
